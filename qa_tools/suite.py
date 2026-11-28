@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
-from qa_tools.models import TestResult
+from qa_tools.models import TestResult, Status
+import logging
+logger = logging.getLogger(__name__)
 
 
 class TestSuite:
@@ -17,29 +19,43 @@ class TestSuite:
 
 
 
-    def read_json(self):
+    def read_json(self, path = None):
         """Читает JSON и добавляет в набор объекты TestResult."""
-        pathlib_link = Path(__file__).parent.parent /  self.PATH_TO_FILE
+
+        if path is None:
+            path = Path(__file__).parent.parent /  self.PATH_TO_FILE
+            print(path.resolve())
 
         try:
-            with open (pathlib_link, "r", encoding = "utf-8") as f:
+            with open (path, "r", encoding = "utf-8") as f:
                 data = json.load(f)
 
 
         except FileNotFoundError as error:
-            print(f"file not found in {pathlib_link.resolve()} . Error: {error}")
+            print(f"file not found in {path.resolve()} . Error: {error}")
             return
 
         except json.JSONDecodeError as error:
-            print(f"file is broken  in {pathlib_link.resolve()} . Error: {error}")
+            print(f"file is broken  in {path.resolve()} . Error: {error}")
             return
 
         for item in data:
+
+            try:
+                status = Status(item.get("status"))
+
+            except ValueError:
+                logger.warning("missed a record for name %s: and status %r", item.get("name"), item.get("status"))
+                continue
+
             self.add(TestResult(
                 name=item.get("name"),
                 status=item.get("status"),
-                duration=item.get("duration"),
-            ))
+                duration=item.get("duration")))
+
+
+
+
 
     def count_passed(self):
         """Возвращает число пройденных тестов."""
@@ -56,7 +72,7 @@ class TestSuite:
 
     def failed(self):
         """Возвращает список тестов со статусом failed."""
-        return sum(1 for result in self.result if result.status == "failed")
+        return sum(1 for result in self.result if result.status == Status.FAILED)
 
     @property
     def summary (self):
