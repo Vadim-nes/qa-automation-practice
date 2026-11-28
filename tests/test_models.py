@@ -1,7 +1,6 @@
 import pytest
 
-from qa_tools.models import TestResult
-from qa_tools.models import FailedResult
+from qa_tools.models import TestResult, FailedResult
 
 def test_is_passed_true():
     assert TestResult("firstname", "passed", 33.6).is_passed() == True
@@ -18,7 +17,10 @@ def test_is_passed_false():
 )
 def test_is_slow(a, result):
     assert TestResult("vad", "passed",a).is_slow() == result
-# В test_models.py:
 
 def test_failed_result_str():
      assert "Execution error. Please retest..." in  str(FailedResult("test1", "failed",4.32, "Execution error. Please retest..."))
+
+def test_dataClassImplementation():
+    data = TestResult("name1", "passed",40)
+    assert data.is_passed() == True
