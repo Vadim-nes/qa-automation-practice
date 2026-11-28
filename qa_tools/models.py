@@ -1,11 +1,18 @@
+from enum import StrEnum
+from dataclasses import dataclass
+
+class Status(StrEnum):
+    PASSED = "passed"
+    FAILED = "failed"
+
+@dataclass(frozen = True)
 class TestResult:
-    def __init__(self, name, status, duration):
-        self.status = status
-        self.duration = duration
-        self.name = name
+    name: str
+    status: str
+    duration: float
 
     def is_passed(self):
-        return self.status == "passed"
+        return self.status == Status.PASSED
 
     def __str__(self):
         return f"{self.name}: {self.status} ({self.duration} s)"
@@ -15,11 +22,10 @@ class TestResult:
     def is_slow(self, limit=2.0):
         return self.duration > limit
 
+@dataclass(frozen = True)
 class FailedResult(TestResult):
 
-    def __init__(self, name, status, duration, error_message):
-        super().__init__(name, status, duration)
-        self.error_message= error_message
+    error_message: str
 
     def __str__(self):
         original = super().__str__()
