@@ -1,6 +1,5 @@
 from qa_tools.models import TestResult
 from qa_tools.suite import TestSuite
-from pathlib import Path
 import json
 
 def test_count_passed():
