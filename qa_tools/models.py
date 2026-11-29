@@ -7,6 +7,8 @@ class Status(StrEnum):
 
 @dataclass(frozen = True)
 class TestResult:
+    __test__ = False
+
     name: str
     status: str
     duration: float
