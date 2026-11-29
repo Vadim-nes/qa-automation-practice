@@ -6,6 +6,7 @@ logger = logging.getLogger(__name__)
 
 
 class TestSuite:
+    __test__ = False
     PATH_TO_FILE = "data/results.json"
 
     def __init__(self):
@@ -24,7 +25,6 @@ class TestSuite:
 
         if path is None:
             path = Path(__file__).parent.parent /  self.PATH_TO_FILE
-            print(path.resolve())
 
         try:
             with open (path, "r", encoding = "utf-8") as f:
@@ -33,7 +33,6 @@ class TestSuite:
 
         except FileNotFoundError as error:
             logger.error("file not found in %s. Error: %s", path.resolve(), error)
-            print()
             return
 
         except json.JSONDecodeError as error:
@@ -72,10 +71,9 @@ class TestSuite:
         return max(valid, key = lambda r: r.duration)
 
     def failed(self):
-        """Возвращает список тестов со статусом failed."""
+        """Возвращает количество тестов со статусом failed."""
         return sum(1 for result in self.result if result.status == Status.FAILED)
 
-    @property
     def summary (self):
         dict_common = {}
 
@@ -92,7 +90,7 @@ class TestSuite:
             dict_common["passed"] = self.count_passed()
             dict_common["failed"] = self.failed()
             dict_common["pass_rate"] =  round(dict_common.get("passed") / dict_common.get("total") * 100,1)
-            dict_common["slowest"] = self.slowest().name
+            dict_common["slowest"] = self.slowest().name  if self.slowest() else None
             return dict_common
 
     def save_report(self,path):
