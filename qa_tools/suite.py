@@ -32,11 +32,12 @@ class TestSuite:
 
 
         except FileNotFoundError as error:
-            print(f"file not found in {path.resolve()} . Error: {error}")
+            logger.error("file not found in %s. Error: %s", path.resolve(), error)
+            print()
             return
 
         except json.JSONDecodeError as error:
-            print(f"file is broken  in {path.resolve()} . Error: {error}")
+            logger.error("file is broken  in %s. Error: %s", path.resolve(), error)
             return
 
         for item in data:
@@ -100,7 +101,7 @@ class TestSuite:
             with open (path, "w", encoding = "utf-8") as f:
                 json.dump(payload, f, indent = 2, ensure_ascii= False)
         except OSError as ex:
-            print(f"Ошибка записи файла {ex}")
+            logger.warning("Ошибка записи файла %s", ex)
 
 
 if __name__ == "__main__":

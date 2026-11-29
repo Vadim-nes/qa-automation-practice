@@ -12,8 +12,6 @@ def get_config_param(config_param: str):
         raise ConfigException(f"Переменная окружения {config_param} не задана")
     return param
 
-load_dotenv()
-
 @dataclass(frozen = True)
 class Config:
     base_url: str
@@ -22,7 +20,6 @@ class Config:
 
     @classmethod
     def get_config(cls):
-        load_dotenv()
         return cls(
             base_url = get_config_param("SF_BASE_URL"),
             username = get_config_param("SF_USERNAME"),
